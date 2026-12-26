@@ -1,0 +1,11 @@
+/build/
+/hub/target/
+/hub/gen/
+/ChunkLab-Installer/
+*.exe
+*.dll
+*.jar
+*.zip
+*.dpapi
+*.lock.local
+.env*

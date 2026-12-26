@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChunkLab</title><link rel="stylesheet" href="style.css">
+<body>
+<header><div class="logo"><i></i>ChunkLab</div>
+<nav><button class="active" data-page="home">Игра</button><button data-page="metrics">Мониторинг</button><button data-page="settings">Настройки</button></nav>
+<button id="account">Войти через Ely.by</button></header>
+<main>
+<section id="home">
+<div class="hero"><canvas width="480" height="190"></canvas>
+<button id="player" hidden title="Потяни мышью для поворота. Нажми, чтобы выбрать аккаунт"><span></span><div id="stage"><div id="model"></div></div></button>
+<div class="intro"><small>JAVA EDITION</small><h1>Minecraft</h1><p>1.12.2 <b>•</b> <span id="editionTitle">Forge 14.23.5.2860</span></p></div>
+<div class="controls"><button id="play" class="primary" disabled>Проверка…</button><select id="edition" aria-label="Выбрать сборку">
+<option value="chunklab">Forge + ChunkLab</option>
+<option value="forge">Forge 1.12.2</option>
+<option value="vanilla">Minecraft 1.12.2</option>
+</select></div></div>
+<div class="line"><h2>Компоненты сборки</h2><button class="text" id="options">Оптимизация</button><button class="text" id="folder" data-open="mods">Папка модов ↗</button><button class="text" id="repair">Проверить файлы</button></div>
+<div class="cards"><article><span class="symbol">M</span><div>Minecraft<p>Java · 1.12.2</p></div></article>
+<article id="forgeCard"><span class="symbol blue">F</span><div>Forge<p>14.23.5.2860</p></div></article>
+<article id="coreCard"><span class="symbol lilac">C</span><div>ChunkLab Core<p id="mode"></p></div><input aria-label="Включить Rust" type="checkbox" id="rust" checked></article></div>
+</section>
+<section id="metrics" hidden><h2>Пересборка секций чанков</h2><p id="startup"></p>
+<div id="samples"></div><p>P95 показывает, за какое время завершились 95% пересборок в последней выборке. Для сравнения нажми F3 + A в одном месте мира в каждом режиме.</p><button data-open="logs">Открыть журналы ↗</button></section>
+<section id="settings" hidden><h2>Настройки запуска</h2>
+<article id="export"><div>Официальный Minecraft Launcher<p>Закрой его перед добавлением профиля ChunkLab. Вход через аккаунт лаунчера.</p></div><button id="official">Добавить профиль</button></article>
+<article><label for="ram">Оперативная память</label><input id="ram" type="range" min="1" max="16" value="4"><strong id="memory"></strong></article>
+<p>При автоматическом входе Windows защищает токены в текущем профиле. Чтобы удалить сохранённый вход, нажми «Выйти» рядом с ником.</p>
+<article><div>Папка установки<p id="path"></p></div><button data-open="root">Открыть ↗</button></article>
+<p>Для Forge 1.12.2 требуется Java 8 x64 в PATH. Настройки применятся при следующем запуске.</p></section>
+<footer><span id="message" role="status">Подготовка…</span><progress hidden max="100" value="0"></progress></footer>
+</main>
+<dialog><form id="auth" autocomplete="off">
+<h2>Вход в Ely.by</h2>
+<label>Ник или почта Ely.by<input id="username" required autofocus></label>
+<label>Пароль Ely.by<input id="password" type="password" required autocomplete="off"></label>
+<label hidden id="factor">Код из приложения аутентификации<input id="otp" inputmode="numeric" maxlength="6" pattern="[0-9]{6}"></label>
+<label class="remember"><input type="checkbox" id="remember" checked> Запомнить меня на этом компьютере</label>
+<p id="feedback" role="status">Данные отправляются в Ely.by. Лаунчер не сохраняет пароль.</p>
+<button type="button" class="text" data-open="register">Создать аккаунт Ely.by ↗</button>
+<div class="line"><button type="button" id="cancel">Отмена</button><button id="submit" class="primary">Войти</button></div>
+</form></dialog>
+<dialog id="optimizations">
+<div class="line"><h2>Оптимизация ChunkLab</h2><button id="closeOptions" aria-label="Закрыть">×</button></div>
+<label><input type="checkbox" id="frustum" checked><span>Быстрая проверка видимости<small>Ускоряет отсечение сущностей, выпавших предметов и секций за пределами кадра.</small></span></label>
+<label><input type="checkbox" id="lazy" checked><span>Отложенная загрузка VBO<small>Создаёт графические буферы при первом использовании. Требуется включить VBO в игре.</small></span></label>
+<p>Настройки применятся при следующем запуске Forge + ChunkLab.</p>
+<button class="primary" id="doneOptions">Готово</button>
+</dialog>
+<dialog id="profiles">
+<div class="line"><h2>Аккаунты Ely.by</h2><button id="closeProfiles" aria-label="Закрыть">×</button></div>
+<div id="players"></div>
+<p id="notice" role="status"></p>
+<div class="line"><button id="reloadSkin" class="text">Обновить скины</button><button id="addPlayer" class="primary">+ Добавить аккаунт</button></div>
+</dialog>
+<script src="art.js"></script><script src="model.js"></script><script src="profiles.js"></script><script src="app.js"></script></body></html>

@@ -1,0 +1,13 @@
+# Code signing policy
+
+Proposed provider after acceptance. Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+Authors, reviewers and release approvers are managed by [t1rbo](https://github.com/t1rbo). Each release requires a manual SignPath approval. The Windows build runs from source and sends only the installer for signing. The release workflow checks Authenticode before distributing the signed artifact.
+
+## Privacy
+
+The launcher contacts Ely.by for login, session renewal, logout and skin previews. Passwords and one-time codes are used for login. Remembered session tokens are protected by Windows DPAPI. Public player names are sent to the skin service. The installer may contact Microsoft for WebView2. Installing, checking or launching a game downloads files from Mojang, Forge and GitHub. Minecraft, Forge, Ely.by and third-party mods have their own network behavior.
+
+## Configuration
+
+Connect the repository to SignPath via its GitHub integration. Configure an artifact for a ZIP containing the single PE file `ChunkLab-Setup-x64.exe` with ProductName ChunkLab. Require manual approval and restrict requests to the Windows workflow on main. Set repository variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_POLICY_SLUG, SIGNPATH_ARTIFACT_SLUG and the Actions secret SIGNPATH_API_TOKEN. Run Windows manually on main with signing enabled. The signed file will be available as the signed-installer artifact.

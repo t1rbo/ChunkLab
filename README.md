@@ -1,0 +1,17 @@
+# ChunkLab
+
+Windows x64 launcher for Minecraft Java Edition 1.12.2 with optional Forge 14.23.5.2860 and ChunkLab Core. Includes Ely.by profiles, a 3D skin preview, chunk timing, native Rust visibility calculations and optional rendering optimizations.
+
+## Installation
+
+Download the Windows installer from [Releases](https://github.com/t1rbo/ChunkLab/releases) or the unsigned development build from [Actions](https://github.com/t1rbo/ChunkLab/actions). The installer runs per user and installs WebView2 if required. Java 8 x64 on PATH is needed to play. Select a profile in the launcher and click «Установить». Game files are downloaded separately. A valid game license is required.
+
+Remove ChunkLab in Windows Settings under Installed apps. Game folders and saved sessions are retained. Sign out of each profile to remove its local session.
+
+## Build
+
+Run [ci.ps1](ci.ps1) on Windows x64 with Java 8, Rust stable MSVC and Visual Studio C++ build tools. The script builds the Forge core, Tauri launcher and NSIS installer. The installer is written to `ChunkLab-Setup-x64.exe`. See [workflow](.github/workflows/windows.yml).
+
+## Code signing policy
+
+[Signing policy and privacy information](SIGNING.md). SignPath approval is pending. Development builds are unsigned.
