@@ -10,8 +10,10 @@ Get-Dependency ecj.jar https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/
 Get-Dependency asm.jar https://repo.maven.apache.org/maven2/org/ow2/asm/asm-debug-all/5.2/asm-debug-all-5.2.jar 254B82BEC9DA4F8EFBC8B1F93AB2B87F7465227A82B36CF3D05D9E77A0E8DD2E
 Get-Dependency launch.jar https://libraries.minecraft.net/net/minecraft/launchwrapper/1.12/launchwrapper-1.12.jar 57F402B626D16CC2705BF2A37ADD7ADBB074F0CA3B3102FA6E23AA303DAE682F
 Get-Dependency forge.jar https://maven.minecraftforge.net/net/minecraftforge/forge/1.12.2-14.23.5.2860/forge-1.12.2-14.23.5.2860-universal.jar CD3FBF85D7CA744507FD6A37A41B90122D43E616A4F8962332B1B658655E8A64
-Get-Dependency nsis.zip https://downloads.sourceforge.net/project/nsis/NSIS%203/3.11/nsis-3.11.zip C7D27F780DDB6CFFB4730138CD1591E841F4B7EDB155856901CDF5F214394FA1
-Expand-Archive build/nsis.zip build -Force
+if (!(Test-Path "build/nsis-3.11/Bin/makensis.exe")) {
+    choco install nsis --version=3.11 -y --no-progress
+    if ($LASTEXITCODE -ne 0) {throw "NSIS installation failed"}
+}
 if (!(Test-Path build/MicrosoftEdgeWebview2Setup.exe)) {
     Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile build/MicrosoftEdgeWebview2Setup.exe
 }
@@ -29,3 +31,4 @@ if ($LASTEXITCODE) {throw 'Launcher build failed'}
 Copy-Item hub/target/release/chunklab.exe ChunkLab-Installer/ChunkLab.exe
 Copy-Item hub/target/release/WebView2Loader.dll ChunkLab-Installer/
 & ./setup.ps1
+

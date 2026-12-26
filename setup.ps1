@@ -38,5 +38,8 @@ $graphics.Dispose()
 $bitmap.Dispose()
 $options=@('/V2','/INPUTCHARSET','UTF8')
 if ($Smoke) { $options+='/DSMOKE' }
-& ./build/nsis-3.11/Bin/makensis.exe @options setup.nsi
+$compiler = "./build/nsis-3.11/Bin/makensis.exe"
+if (!(Test-Path $compiler)) { $compiler = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
+& $compiler @options setup.nsi
 if ($LASTEXITCODE) {throw 'NSIS build failed'}
+
