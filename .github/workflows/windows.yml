@@ -1,0 +1,60 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      sign:
+        description: Request SignPath release signing
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Build from source
+        shell: pwsh
+        run: |
+          rustup default stable-x86_64-pc-windows-msvc
+          ./ci.ps1
+      - id: installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unsigned-installer
+          path: ChunkLab-Setup-x64.exe
+          if-no-files-found: error
+      - name: Request approval and signature
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.sign
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_SLUG }}
+          github-artifact-id: ${{ steps.installer.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 14400
+          output-artifact-directory: signed
+      - name: Verify Authenticode
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.sign
+        shell: pwsh
+        run: |
+          $signature = Get-AuthenticodeSignature signed/ChunkLab-Setup-x64.exe
+          if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate) { throw 'Invalid signature or missing timestamp' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.sign
+        with:
+          name: signed-installer
+          path: signed/ChunkLab-Setup-x64.exe
+          if-no-files-found: error
