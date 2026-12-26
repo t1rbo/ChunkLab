@@ -2,6 +2,7 @@ name: Windows
 on:
   push:
     branches: [main]
+    paths-ignore: ['releases/**', '**.md', '.github/workflows/preview.yml']
   pull_request:
   workflow_dispatch:
     inputs:

@@ -14,4 +14,10 @@ The launcher sends the game token through a pipe to Java 8. The OS command line 
 
 ## Configuration
 
+### Unsigned previews
+
+Changing `releases/preview.json` on main publishes an unsigned GitHub prerelease. Only update it intentionally after a successful Windows push build. Set the version, full commit SHA and numeric run ID and include matching notes in `releases/<version>.md`. The workflow checks the run origin, commit and conclusion before attaching the installer and its SHA-256 checksum. Each preview version must be unique.
+
+### Signed builds
+
 Connect the repository to SignPath via its GitHub integration. Configure an artifact for a ZIP containing the single PE file `ChunkLab-Setup-x64.exe` with ProductName ChunkLab. Require manual approval and restrict requests to the Windows workflow on main. Set repository variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_POLICY_SLUG, SIGNPATH_ARTIFACT_SLUG and the Actions secret SIGNPATH_API_TOKEN. Run Windows manually on main with signing enabled. The signed file will be available as the signed-installer artifact.
