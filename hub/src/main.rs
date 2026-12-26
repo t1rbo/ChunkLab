@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 use serde_json::{json, Value};
 use std::{fs, os::windows::process::CommandExt, path::PathBuf, process::Command, sync::Mutex};
+use std::{io::Write, process::Stdio};
 use tauri::Manager;
 mod auth;
 mod install;
@@ -173,7 +174,7 @@ async fn run(
         .map_err(error)?;
     lock.try_lock()
         .map_err(|_| "Сборка уже открыта в другом окне")?;
-    let files = install::prepare(&path, edition, progress)
+    let mut files = install::prepare(&path, edition, progress)
         .await
         .map_err(error)?;
     let game = path.join(edition.folder());
@@ -199,6 +200,13 @@ async fn run(
         return Err("Нужна Java 8 x64 в PATH".into());
     }
     let vanilla = edition == Edition::Vanilla;
+    let bootstrap = tempfile::tempdir_in(&path).map_err(error)?;
+    fs::write(
+        bootstrap.path().join("ChunkLabStart.class"),
+        include_bytes!("../../build/bootstrap/ChunkLabStart.class"),
+    )
+    .map_err(error)?;
+    files.insert(0, bootstrap.path().to_owned());
     let mut command = Command::new("java.exe");
     command
         .creation_flags(0x08000000)
@@ -218,6 +226,8 @@ async fn run(
         .arg("-Dlog4j2.formatMsgNoLookups=true")
         .arg("-cp")
         .arg(std::env::join_paths(files).map_err(error)?)
+        .stdin(Stdio::piped())
+        .arg("ChunkLabStart")
         .args([
             if vanilla {
                 "net.minecraft.client.main.Main"
@@ -245,19 +255,23 @@ async fn run(
             "net.minecraftforge.fml.common.launcher.FMLTweaker",
         ]);
     }
-    {
+    let token = {
         let account = ACCOUNTS.lock().unwrap();
         let user = account.current().ok_or("Войдите в Ely.by")?;
-        command.args([
-            "--username",
-            &user.name,
-            "--uuid",
-            &user.uuid,
-            "--accessToken",
-            &user.access,
-        ]);
+        command.args(["--username", &user.name, "--uuid", &user.uuid]);
+        user.access.clone()
+    };
+    if !(1..=65536).contains(&token.len()) {
+        return Err("Некорректная сессия Ely.by".into());
     }
     let mut child = command.spawn().map_err(error)?;
+    let sent = send_session(&mut child, &token);
+    drop(token);
+    if !sent {
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err("Не удалось передать сессию игре".into());
+    }
     progress("Игра запущена", 100);
     let status = tauri::async_runtime::spawn_blocking(move || child.wait())
         .await
@@ -270,6 +284,52 @@ async fn run(
     }
     Ok(())
 }
+fn send_session(child: &mut std::process::Child, token: &str) -> bool {
+    child.stdin.take().is_some_and(|mut pipe| {
+        pipe.write_all(&(token.len() as u32).to_be_bytes())
+            .and_then(|_| pipe.write_all(token.as_bytes()))
+            .is_ok()
+    })
+}
+
+#[test]
+fn java_session_pipe() {
+    for complete in [true, false] {
+        let mut java = Command::new("java")
+            .args([
+                "-cp",
+                "../build/bootstrap",
+                "ChunkLabStart",
+                "CheckSession",
+                "--version",
+                "test",
+            ])
+            .stdin(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        if complete {
+            assert!(send_session(&mut java, "sample-token"));
+        } else {
+            java.stdin
+                .take()
+                .unwrap()
+                .write_all(&[0, 0, 0, 2, 65])
+                .unwrap();
+        }
+        let result = java.wait_with_output().unwrap();
+        assert_eq!(
+            result.status.success(),
+            complete,
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        if !complete {
+            assert!(String::from_utf8_lossy(&result.stderr).contains("EOFException"));
+        }
+    }
+}
+
 #[tauri::command]
 async fn official(
     app: tauri::AppHandle,

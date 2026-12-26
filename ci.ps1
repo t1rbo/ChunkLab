@@ -19,6 +19,8 @@ if (!(Test-Path build/MicrosoftEdgeWebview2Setup.exe)) {
 }
 java -jar build/ecj.jar -8 -encoding UTF-8 -cp "build/asm.jar;build/forge.jar;build/launch.jar" -d build/classes src/lab/*.java
 if ($LASTEXITCODE) {throw 'Core Java build failed'}
+java -jar build/ecj.jar -8 -encoding UTF-8 -d build/bootstrap src/ChunkLabStart.java tests/CheckSession.java
+if ($LASTEXITCODE) {throw 'Launcher bootstrap build failed'}
 rustc --crate-type cdylib -O native.rs -o build/classes/chunklab.dll
 if ($LASTEXITCODE) {throw 'Native build failed'}
 "Manifest-Version: 1.0`r`nFMLCorePlugin: lab.Plugin`r`n" | Set-Content build/manifest.mf -Encoding ASCII

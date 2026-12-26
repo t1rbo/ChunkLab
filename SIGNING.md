@@ -10,6 +10,8 @@ The launcher contacts Ely.by for login, session renewal, logout and skin preview
 
 The optional 2FA login mode requires the Ely.by challenge and keeps that session in memory only. Enable two-factor authentication at Ely.by first.
 
+The launcher sends the game token through a pipe to Java 8. The OS command line does not contain the token. Game code and mods still have access to the session in memory. Install only trusted mods.
+
 ## Configuration
 
 Connect the repository to SignPath via its GitHub integration. Configure an artifact for a ZIP containing the single PE file `ChunkLab-Setup-x64.exe` with ProductName ChunkLab. Require manual approval and restrict requests to the Windows workflow on main. Set repository variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_POLICY_SLUG, SIGNPATH_ARTIFACT_SLUG and the Actions secret SIGNPATH_API_TOKEN. Run Windows manually on main with signing enabled. The signed file will be available as the signed-installer artifact.
