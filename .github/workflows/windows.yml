@@ -15,10 +15,10 @@ jobs:
   build:
     runs-on: windows-2025
     steps:
-      - uses: actions/checkout@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-java@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '8'
@@ -28,7 +28,7 @@ jobs:
           rustup default stable-x86_64-pc-windows-msvc
           ./ci.ps1
       - id: installer
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@v4
         with:
           name: unsigned-installer
           path: ChunkLab-Setup-x64.exe
@@ -52,9 +52,10 @@ jobs:
         run: |
           $signature = Get-AuthenticodeSignature signed/ChunkLab-Setup-x64.exe
           if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate) { throw 'Invalid signature or missing timestamp' }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.sign
         with:
           name: signed-installer
           path: signed/ChunkLab-Setup-x64.exe
           if-no-files-found: error
+
