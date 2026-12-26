@@ -29,6 +29,8 @@ if ($LASTEXITCODE) {throw 'Tests failed'}
 cargo build --locked --release --manifest-path hub/Cargo.toml
 if ($LASTEXITCODE) {throw 'Launcher build failed'}
 Copy-Item hub/target/release/chunklab.exe ChunkLab-Installer/ChunkLab.exe
-Copy-Item hub/target/release/WebView2Loader.dll ChunkLab-Installer/
-& ./setup.ps1
+# webview2-com-sys links the loader statically on MSVC only.
+$staticLoader = (rustc --print cfg) -contains 'target_env="msvc"'
+if (!$staticLoader) { Copy-Item hub/target/release/WebView2Loader.dll ChunkLab-Installer/ }
+& ./setup.ps1 -StaticLoader:$staticLoader
 

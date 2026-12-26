@@ -1,4 +1,4 @@
-param([switch]$Smoke)
+param([switch]$Smoke, [switch]$StaticLoader)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $signature = Get-AuthenticodeSignature 'build/MicrosoftEdgeWebview2Setup.exe'
@@ -38,6 +38,7 @@ $graphics.Dispose()
 $bitmap.Dispose()
 $options=@('/V2','/INPUTCHARSET','UTF8')
 if ($Smoke) { $options+='/DSMOKE' }
+if ($StaticLoader) { $options+='/DSTATIC_LOADER' }
 $compiler = "./build/nsis-3.11/Bin/makensis.exe"
 if (!(Test-Path $compiler)) { $compiler = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
 & $compiler @options setup.nsi

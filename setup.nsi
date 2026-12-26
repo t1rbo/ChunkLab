@@ -86,7 +86,9 @@ Section "ChunkLab Launcher" Core
   SetOutPath "$INSTDIR"
   SetOverwrite on
   File "ChunkLab-Installer\ChunkLab.exe"
+  !ifndef STATIC_LOADER
   File "ChunkLab-Installer\WebView2Loader.dll"
+  !endif
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "${KEY}" "DisplayName" "ChunkLab Launcher"
   WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
