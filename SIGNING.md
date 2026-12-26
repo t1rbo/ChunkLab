@@ -16,6 +16,8 @@ The launcher sends the game token through a pipe to Java 8. The OS command line 
 
 ### Unsigned previews
 
+First push the tag `v<version>-preview` pointing at the tested commit. The workflow checks that the tag resolves to the same commit as the build.
+
 Changing `releases/preview.json` on main publishes an unsigned GitHub prerelease. Only update it intentionally after a successful Windows push build. Set the version, full commit SHA and numeric run ID and include matching notes in `releases/<version>.md`. The workflow checks the run origin, commit and conclusion before attaching the installer and its SHA-256 checksum. Each preview version must be unique.
 
 ### Signed builds

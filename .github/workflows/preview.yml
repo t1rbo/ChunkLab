@@ -29,10 +29,12 @@ jobs:
               .head_repository.full_name == $repo and .head_sha == $sha and
               .event == "push" and .head_branch == "main" and
               .path == ".github/workflows/windows.yml" and .conclusion == "success"'
+          tag="v$version-preview"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$sha"
           dir=$(mktemp -d)
           gh run download "$run" -n unsigned-installer -D "$dir"
           exe=ChunkLab-Setup-x64.exe
           (cd "$dir" && sha256sum "$exe" > SHA256SUMS.txt)
-          gh release create "v$version-preview" --target "$sha" --prerelease \
+          gh release create "$tag" --verify-tag --prerelease \
             --title "ChunkLab $version · Windows x64 · Тестовая версия" \
             --notes-file "releases/$version.md" "$dir/$exe" "$dir/SHA256SUMS.txt"
