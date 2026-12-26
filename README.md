@@ -15,3 +15,7 @@ Run [ci.ps1](ci.ps1) on Windows x64 with Java 8, Rust stable MSVC and Visual Stu
 ## Code signing policy
 
 [Signing policy and privacy information](SIGNING.md). SignPath approval is pending. Development builds are unsigned.
+
+## License
+
+Original ChunkLab code is available under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. Onest and Unbounded have their own OFL licenses in hub/ui. Third-party dependencies retain their respective licenses.
