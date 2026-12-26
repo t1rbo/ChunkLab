@@ -78,6 +78,13 @@ async function refresh(){
 }
 
 const form=$("#auth"),dialog=$("dialog");
+function securitySettings(){
+ const secure=$("#secure").checked;
+ $("#remember").disabled=secure;
+ $("#remember").checked=!secure;
+ $("#secureHint").hidden=!secure;
+}
+$("#secure").onchange=securitySettings;
 let pending=false;
 dialog.oncancel=event=>{if(pending)event.preventDefault()};
 $("#cancel").onclick=()=>dialog.close();
@@ -93,7 +100,7 @@ form.onsubmit=async event=>{
  setPending(true);
  $("#feedback").textContent="Подключение к Ely.by…";
  try{
-  await invoke("login",{username:$("#username").value,password:$("#password").value,otp:$("#otp").value,remember:$("#remember").checked});
+  await invoke("login",{username:$("#username").value,password:$("#password").value,otp:$("#otp").value,remember:$("#remember").checked,require2fa:$("#secure").checked});
   dialog.close("success");
  }catch(error){
   if(error==="OTP_REQUIRED"){
@@ -126,6 +133,7 @@ async function signIn(){
  }catch(error){message(error);return false}
  finally{
   form.reset();
+  securitySettings();
   $("#factor").hidden=true;
   $("#otp").required=false;
   signing=false;

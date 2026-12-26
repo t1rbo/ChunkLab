@@ -74,3 +74,6 @@ footer{margin-top:17px;color:#aeb7c7;font-size:14px;overflow-wrap:anywhere}progr
 #closeOptions{padding:6px 11px}
 @media(max-width:940px){#home .line button{padding:9px 6px}#home .line h2{font-size:16px}}
 
+#auth #secure{width:17px;height:17px;margin:0;padding:0}
+#auth #secureHint{font-size:13px}
+dialog{max-height:90vh;overflow:auto}

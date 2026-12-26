@@ -36,6 +36,8 @@
 <label>Пароль Ely.by<input id="password" type="password" required autocomplete="off"></label>
 <label hidden id="factor">Код из приложения аутентификации<input id="otp" inputmode="numeric" maxlength="6" pattern="[0-9]{6}"></label>
 <label class="remember"><input type="checkbox" id="remember" checked> Запомнить меня на этом компьютере</label>
+<label class="remember"><input type="checkbox" id="secure"> Требовать 2FA Ely.by при входе</label>
+<p id="secureHint" hidden>Включи 2FA в аккаунте Ely.by. В этом режиме сеанс хранится только до закрытия лаунчера.</p>
 <p id="feedback" role="status">Данные отправляются в Ely.by. Лаунчер не сохраняет пароль.</p>
 <button type="button" class="text" data-open="register">Создать аккаунт Ely.by ↗</button>
 <div class="line"><button type="button" id="cancel">Отмена</button><button id="submit" class="primary">Войти</button></div>

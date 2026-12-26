@@ -57,14 +57,20 @@ async fn login(
     password: String,
     otp: String,
     remember: bool,
+    require_2fa: bool,
 ) -> Result<(), String> {
     let _guard = LOGIN.try_lock().map_err(|_| "Вход уже выполняется")?;
     let store = session::Store::open(root(&app))?;
-    let mut account = auth::login(username, password, otp).await?;
-    account.remember = remember;
+    let mut account = auth::login(username, password, otp, require_2fa).await?;
+    account.remember = remember && !require_2fa;
     let mut accounts = load(&store)?;
+    let previous = accounts.remove(&account.uuid).ok();
     accounts.select(account);
-    commit(&store, accounts)
+    commit(&store, accounts)?;
+    if let Some(old) = previous {
+        let _ = auth::invalidate(old).await;
+    }
+    Ok(())
 }
 fn load(store: &session::Store) -> Result<Accounts, String> {
     let mut saved = store.read()?;

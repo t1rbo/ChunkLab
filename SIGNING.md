@@ -8,6 +8,8 @@ Authors, reviewers and release approvers are managed by [t1rbo](https://github.c
 
 The launcher contacts Ely.by for login, session renewal, logout and skin previews. Passwords and one-time codes are used for login. Remembered session tokens are protected by Windows DPAPI. Public player names are sent to the skin service. The installer may contact Microsoft for WebView2. Installing, checking or launching a game downloads files from Mojang, Forge and GitHub. Minecraft, Forge, Ely.by and third-party mods have their own network behavior.
 
+The optional 2FA login mode requires the Ely.by challenge and keeps that session in memory only. Enable two-factor authentication at Ely.by first.
+
 ## Configuration
 
 Connect the repository to SignPath via its GitHub integration. Configure an artifact for a ZIP containing the single PE file `ChunkLab-Setup-x64.exe` with ProductName ChunkLab. Require manual approval and restrict requests to the Windows workflow on main. Set repository variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_POLICY_SLUG, SIGNPATH_ARTIFACT_SLUG and the Actions secret SIGNPATH_API_TOKEN. Run Windows manually on main with signing enabled. The signed file will be available as the signed-installer artifact.

@@ -11,18 +11,37 @@ fn client() -> Result<Client, String> {
         .map_err(error)
 }
 
-pub async fn login(username: String, mut password: String, otp: String) -> Result<Account, String> {
+pub async fn login(
+    username: String,
+    password: String,
+    otp: String,
+    require_2fa: bool,
+) -> Result<Account, String> {
     let username = username.trim();
     if username.is_empty() || password.is_empty() {
         return Err("Введите логин и пароль Ely.by".into());
     }
-    if !otp.is_empty() {
-        if otp.len() != 6 || !otp.bytes().all(|b| b.is_ascii_digit()) {
-            return Err("Введите шесть цифр".into());
+    if otp.is_empty() {
+        let account = authenticate(username, &password).await?;
+        if require_2fa {
+            let _ = invalidate(account).await;
+            return Err("Включите двухфакторную авторизацию в настройках аккаунта Ely.by.".into());
         }
-        password.push(':');
-        password.push_str(&otp);
+        return Ok(account);
     }
+    if otp.len() != 6 || !otp.bytes().all(|b| b.is_ascii_digit()) {
+        return Err("Введите шесть цифр".into());
+    }
+    match authenticate(username, &password).await {
+        Err(e) if e == "OTP_REQUIRED" => authenticate(username, &format!("{password}:{otp}")).await,
+        Err(e) => Err(e),
+        Ok(account) => {
+            let _ = invalidate(account).await;
+            Err("Ely.by не запросил второй фактор. Проверьте настройки аккаунта.".into())
+        }
+    }
+}
+async fn authenticate(username: &str, password: &str) -> Result<Account, String> {
     let token = Uuid::new_v4().to_string();
     let response = client()?
         .post("https://authserver.ely.by/auth/authenticate")
