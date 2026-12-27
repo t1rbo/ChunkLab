@@ -3,7 +3,7 @@ Unicode true
 !include "x64.nsh"
 !include "LogicLib.nsh"
 
-!define VERSION "0.4.0"
+!define VERSION "0.5.0"
 !define WEBVIEW "Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 !ifdef SMOKE
   OutFile "build\Setup-test.exe"

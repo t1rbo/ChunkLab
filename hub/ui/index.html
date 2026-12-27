@@ -21,6 +21,7 @@
 <article id="coreCard"><span class="symbol lilac">C</span><div>ChunkLab Core<p id="mode"></p></div><input aria-label="Включить Rust" type="checkbox" id="rust" checked></article></div>
 </section>
 <section id="metrics" hidden><h2>Пересборка секций чанков</h2><p id="startup"></p>
+<article id="fpsReport" hidden></article>
 <div id="samples"></div><p>P95 показывает, за какое время завершились 95% пересборок в последней выборке. Для сравнения нажми F3 + A в одном месте мира в каждом режиме.</p><button data-open="logs">Открыть журналы ↗</button></section>
 <section id="settings" hidden>
 <div class="line"><h2>Мой компьютер</h2><button class="text" id="scan">Обновить данные ↻</button></div>
@@ -57,6 +58,13 @@
 </form></dialog>
 <dialog id="optimizations">
 <div class="line"><h2>Оптимизация ChunkLab</h2><button id="closeOptions" aria-label="Закрыть">×</button></div>
+<div class="adaptive">
+<strong>Адаптивная графика</strong>
+<div id="fpsChoices" role="group" aria-label="Целевая частота кадров">
+<button data-fps="0">Выкл.</button><button data-fps="60">60 FPS</button><button data-fps="120">120 FPS</button><button data-fps="144">144 FPS</button>
+</div>
+<small>При просадках ядро упрощает частицы, облака и тени, затем уменьшает дальность на 2 или 4 чанка. При запасе FPS качество возвращается. Лимит кадров и VSync сохраняются.</small>
+</div>
 <label><input type="checkbox" id="frustum" checked><span>Быстрая проверка видимости<small>Ускоряет отсечение сущностей, выпавших предметов и секций за пределами кадра.</small></span></label>
 <label><input type="checkbox" id="lazy" checked><span>Отложенная загрузка VBO<small>Создаёт графические буферы при первом использовании. Требуется включить VBO в игре.</small></span></label>
 <p>Настройки применятся при следующем запуске Forge + ChunkLab.</p>

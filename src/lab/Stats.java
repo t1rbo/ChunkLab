@@ -33,7 +33,7 @@ public final class Stats {
         publish("startup", new Properties());
     }
 
-    private static void publish(String name, Properties data) {
+    static void publish(String name, Properties data) {
         if (reports == null) return;
         data.setProperty("engine", rust ? "Rust" : "Java");
         data.setProperty("time", Long.toString(System.currentTimeMillis()));

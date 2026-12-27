@@ -14,6 +14,14 @@ Remove ChunkLab in Windows Settings under Installed apps. Game folders and saved
 
 ## Build
 
+### Adaptive FPS (Forge + ChunkLab, 0.5.0)
+
+In «Игра → Оптимизация» choose Off (default), 60, 120 or 144 FPS before starting the game. For exported profiles, export again after changing the target. The target is a quality goal, not a frame limiter. The controller respects Minecraft's frame limit and the display refresh rate when VSync is on and the rate is known. It does not enable or disable VSync.
+
+The core samples two-second windows in a focused world without an open screen. Two consecutive windows below 90% reduce effects first, then client render distance by two or four chunks. Distance never increases above the user's setting. Recovery requires sustained headroom, with longer delays near a frame limit. Distance changes have a 20-second cooldown because the render grid can rebuild. All overrides affect renderer reads only and leave options.txt intact. «Мониторинг» shows the current sample and quality step during play. Other renderer mods can replace these hooks.
+
+### Building from source
+
 Run [ci.ps1](ci.ps1) on Windows x64 with Java 8, Rust stable MSVC and Visual Studio C++ build tools. The script builds the Forge core, Tauri launcher and NSIS installer. The installer is written to `ChunkLab-Setup-x64.exe`. See [workflow](.github/workflows/windows.yml).
 
 ## Code signing policy

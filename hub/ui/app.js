@@ -34,6 +34,16 @@ for(const key of ["lazy","frustum"]){
  flag.checked=localStorage[key]!=="false";
  flag.onchange=()=>localStorage[key]=String(flag.checked);
 }
+let fps=[60,120,144].includes(Number(localStorage.targetFps))?Number(localStorage.targetFps):0;
+function renderFps(){
+ document.querySelectorAll("[data-fps]").forEach(button=>{
+  const value=Number(button.dataset.fps);
+  button.setAttribute("aria-pressed",String(fps===value));
+  button.onclick=()=>{fps=value;localStorage.targetFps=String(value);renderFps()};
+ });
+ $("#options").textContent=fps?"Оптимизация · "+fps+" FPS":"Оптимизация";
+}
+renderFps();
 $("#options").onclick=()=>$("#optimizations").showModal();
 $("#closeOptions").onclick=$("#doneOptions").onclick=()=>$("#optimizations").close();
 const rust=$("#rust"),ram=$("#ram");
@@ -106,6 +116,14 @@ async function refresh(){
  $("#play").textContent=busy?"Выполняется…":!current.ready?"↓  Установить":current.name?"▶  Играть":"Войти и играть";
  $("#startup").textContent=current.startup.engine?"Последний запуск · "+current.startup.engine:"Запусти игру для сбора статистики";
  $("#samples").replaceChildren(sample("Java",current.java),sample("Rust",current.rust));
+ const live=current.adaptive;
+ const fresh=live?.time && +live.time>=+current.startup.time && Date.now()-Number(live.time)<5500;
+ $("#fpsReport").hidden=!fresh;
+ if(fresh){
+  const quality=["Исходное качество","Меньше частиц и простые облака","Минимум частиц, без облаков и теней","Дальность −2 чанка, минимум 4","Дальность −4 чанка, минимум 4"];
+  const limit=live.target===live.effective?"":" · Лимит "+live.effective;
+  $("#fpsReport").textContent=live.fps+" FPS · Цель "+live.target+limit+" · "+quality[live.level];
+ }
  if(busy && current.progress[0]){
  message(current.progress[0]);
  $("progress").value=current.progress[1];
@@ -191,7 +209,7 @@ async function run(play,official=false){
  $("progress").hidden=false;
  $("progress").value=0;
  try{
- await invoke(official?"official":"run",{play,auto:auto.checked,applyGraphics:overwrite,ram:Number(ram.value)*1024,rust:rust.checked,edition:edition.value,frustum:$("#frustum").checked,lazy:$("#lazy").checked});
+ await invoke(official?"official":"run",{play,fps:official||edition.value==="chunklab"?fps:0,auto:auto.checked,applyGraphics:overwrite,ram:Number(ram.value)*1024,rust:rust.checked,edition:edition.value,frustum:$("#frustum").checked,lazy:$("#lazy").checked});
  message(official?"Выбери профиль ChunkLab в официальном Minecraft Launcher":play?"Игра закрыта":"Сборка установлена и проверена");
  }catch(e){message(e)}
  finally{busy=false;auto.disabled=applyGraphics.disabled=edition.disabled=rust.disabled=false;settings();$("progress").hidden=true;await refresh();await diagnose()}

@@ -75,6 +75,12 @@ footer{margin-top:17px;color:#aeb7c7;font-size:14px;overflow-wrap:anywhere}progr
 #home .line{gap:5px;flex-wrap:wrap}
 #home .cards{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 #optimizations{width:530px}
+#optimizations{max-height:90vh;overflow:auto}
+.adaptive{margin-top:16px;padding:14px;border:1px solid #32504a;border-radius:12px;background:#132120}
+#fpsChoices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+#fpsChoices button{padding:10px 3px;font-size:14px}
+#fpsChoices button[aria-pressed=true]{color:#0d2924;background:#84efc9}
+#fpsReport{color:#84efc9;line-height:1.5}
 #optimizations h2{margin:0}
 #optimizations label{display:flex;gap:12px;margin-top:16px;background:#10151c;padding:14px;border-radius:12px;font-weight:600;cursor:pointer}
 #optimizations input{width:18px;height:18px;flex:none}

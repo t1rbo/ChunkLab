@@ -18,12 +18,14 @@ public final class Transformer implements IClassTransformer {
                 && Boolean.getBoolean("chunklab.frustum");
         boolean lazy = "net.minecraft.client.renderer.vertex.VertexBuffer".equals(target)
                 && Boolean.getBoolean("chunklab.lazy");
-        if (!rebuild && !upload && !buffer && !graph && !frustum && !lazy) return bytes;
+        boolean adaptive = Adaptive.TARGET > 0 && FpsHooks.supports(target);
+        if (!rebuild && !upload && !buffer && !graph && !frustum && !lazy && !adaptive) return bytes;
         try {
             ClassReader reader = new ClassReader(bytes);
             ClassNode node = new ClassNode();
             reader.accept(node, 0);
             int changes = 0;
+            if (adaptive && FpsHooks.install(node,target)) changes++;
             if (frustum && RenderOptions.frustum(node)) changes++;
             if (lazy && RenderOptions.lazyBuffers(node)) changes++;
             for (MethodNode method : node.methods) {

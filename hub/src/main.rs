@@ -51,7 +51,8 @@ fn state(app: tauri::AppHandle, edition: Edition) -> Value {
         .collect();
     json!({"name":accounts.current().map(|a|&a.name),"active":accounts.active,"users":users,"progress":*PROGRESS.lock().unwrap(),
  "path":path.join(edition.folder()),"ready":edition.ready(&path),
- "rust":report(&path,"rust"),"java":report(&path,"java"),"startup":report(&path,"startup")})
+ "rust":report(&path,"rust"),"java":report(&path,"java"),"startup":report(&path,"startup"),
+ "adaptive":report(&path,"adaptive")})
 }
 #[tauri::command]
 async fn login(
@@ -158,6 +159,7 @@ fn open(app: tauri::AppHandle, place: String, edition: Edition) -> Result<(), St
 async fn run(
     app: tauri::AppHandle,
     play: bool,
+    fps: u32,
     auto: bool,
     apply_graphics: bool,
     ram: u32,
@@ -208,6 +210,9 @@ async fn run(
     .map_err(error)?;
     files.insert(0, bootstrap.path().to_owned());
     let mut command = Command::new(java);
+    if edition == Edition::Chunklab {
+        command.arg(format!("-Dchunklab.fps={}", fps_target(fps)));
+    }
     command
         .creation_flags(0x08000000)
         .current_dir(&game)
@@ -330,9 +335,17 @@ fn java_session_pipe() {
     }
 }
 
+fn fps_target(fps: u32) -> u32 {
+    match fps {
+        60 | 120 | 144 => fps,
+        _ => 0,
+    }
+}
+
 #[tauri::command]
 async fn official(
     app: tauri::AppHandle,
+    fps: u32,
     ram: u32,
     rust: bool,
     frustum: bool,
@@ -342,6 +355,7 @@ async fn official(
     run(
         app.clone(),
         false,
+        fps,
         false,
         false,
         ram,
@@ -351,7 +365,7 @@ async fn official(
         lazy,
     )
     .await?;
-    install::profile(&root(&app), &mc, ram, frustum, lazy).map_err(error)
+    install::profile(&root(&app), &mc, ram, frustum, lazy, fps_target(fps)).map_err(error)
 }
 fn main() {
     tauri::Builder::default()

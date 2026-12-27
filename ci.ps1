@@ -19,6 +19,10 @@ if (!(Test-Path build/MicrosoftEdgeWebview2Setup.exe)) {
 }
 java -jar build/ecj.jar -8 -encoding UTF-8 -cp "build/asm.jar;build/forge.jar;build/launch.jar" -d build/classes src/lab/*.java
 if ($LASTEXITCODE) {throw 'Core Java build failed'}
+java -jar build/ecj.jar -8 -encoding UTF-8 -cp "build/classes;build/asm.jar;build/launch.jar" -d build/checks tests/AdaptiveCheck.java
+if ($LASTEXITCODE) {throw 'Adaptive FPS test compilation failed'}
+java -cp "build/classes;build/checks;build/asm.jar;build/launch.jar" lab.AdaptiveCheck
+if ($LASTEXITCODE) {throw 'Adaptive FPS tests failed'}
 java -jar build/ecj.jar -8 -encoding UTF-8 -d build/bootstrap src/ChunkLabStart.java tests/CheckSession.java
 if ($LASTEXITCODE) {throw 'Launcher bootstrap build failed'}
 rustc --crate-type cdylib -O native.rs -o build/classes/chunklab.dll
