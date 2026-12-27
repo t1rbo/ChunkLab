@@ -22,12 +22,25 @@
 </section>
 <section id="metrics" hidden><h2>Пересборка секций чанков</h2><p id="startup"></p>
 <div id="samples"></div><p>P95 показывает, за какое время завершились 95% пересборок в последней выборке. Для сравнения нажми F3 + A в одном месте мира в каждом режиме.</p><button data-open="logs">Открыть журналы ↗</button></section>
-<section id="settings" hidden><h2>Настройки запуска</h2>
+<section id="settings" hidden>
+<div class="line"><h2>Мой компьютер</h2><button class="text" id="scan">Обновить данные ↻</button></div>
+<div class="hardware">
+<article><small>Процессор</small><strong id="cpu">Проверка…</strong><p id="threads"></p></article>
+<article><small>Активная графика</small><strong id="gpu">Проверка…</strong></article>
+<article><small>Память и диск</small><strong id="physical">Проверка…</strong><p id="space"></p></article>
+<article><small>Java 8 x64</small><strong id="javaStatus">Проверка…</strong><p id="javaHint"></p></article>
+</div>
+<article id="suggest"><div><label><input id="auto" type="checkbox"> Автоподбор памяти и графики</label>
+<p id="recommendation" role="status">Определяем параметры…</p>
+<p>Память пересчитывается перед запуском. Графика настраивается один раз для сборок без options.txt.</p></div>
+<strong id="tier"></strong></article>
+<article><label for="ram">Память для игры</label><input id="ram" type="range" min="1" max="16" value="4"><strong id="memory"></strong></article>
+<label id="override"><input id="applyGraphics" type="checkbox"> Применить графику к выбранной сборке при следующем запуске или проверке файлов</label>
+<p id="warning"></p>
 <article id="export"><div>Официальный Minecraft Launcher<p>Закрой его перед добавлением профиля ChunkLab. Вход через аккаунт лаунчера.</p></div><button id="official">Добавить профиль</button></article>
-<article><label for="ram">Оперативная память</label><input id="ram" type="range" min="1" max="16" value="4"><strong id="memory"></strong></article>
 <p>При автоматическом входе Windows защищает токены в текущем профиле. Чтобы удалить сохранённый вход, нажми «Выйти» рядом с ником.</p>
 <article><div>Папка установки<p id="path"></p></div><button data-open="root">Открыть ↗</button></article>
-<p>Для Forge 1.12.2 требуется Java 8 x64 в PATH. Настройки применятся при следующем запуске.</p></section>
+</section>
 <footer><span id="message" role="status">Подготовка…</span><progress hidden max="100" value="0"></progress></footer>
 </main>
 <dialog><form id="auth" autocomplete="off">

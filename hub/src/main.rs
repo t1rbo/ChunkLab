@@ -5,6 +5,8 @@ use std::{io::Write, process::Stdio};
 use tauri::Manager;
 mod auth;
 mod install;
+mod pc;
+mod runtime;
 mod session;
 use install::Edition;
 
@@ -156,6 +158,8 @@ fn open(app: tauri::AppHandle, place: String, edition: Edition) -> Result<(), St
 async fn run(
     app: tauri::AppHandle,
     play: bool,
+    auto: bool,
+    apply_graphics: bool,
     ram: u32,
     rust: bool,
     edition: Edition,
@@ -174,10 +178,16 @@ async fn run(
         .map_err(error)?;
     lock.try_lock()
         .map_err(|_| "Сборка уже открыта в другом окне")?;
+    let java = runtime::ensure(&path, progress).await?;
     let mut files = install::prepare(&path, edition, progress)
         .await
         .map_err(error)?;
     let game = path.join(edition.folder());
+    let plan = pc::recommended();
+    let ram = if auto { plan.ram * 1024 } else { ram };
+    if auto || apply_graphics {
+        pc::tune(&game, &plan, apply_graphics)?;
+    }
     if edition == Edition::Chunklab {
         let flag = game.join("config/chunklab-java.flag");
         if !rust {
@@ -189,16 +199,6 @@ async fn run(
     if !play {
         return Ok(());
     }
-    let mut java = Command::new("java.exe");
-    java.creation_flags(0x08000000);
-    let check = java
-        .arg("-version")
-        .output()
-        .map_err(|_| "Установите Java 8 x64 и добавьте в PATH")?;
-    let version = String::from_utf8_lossy(&check.stderr);
-    if !version.contains("1.8.") || !version.contains("64-Bit") {
-        return Err("Нужна Java 8 x64 в PATH".into());
-    }
     let vanilla = edition == Edition::Vanilla;
     let bootstrap = tempfile::tempdir_in(&path).map_err(error)?;
     fs::write(
@@ -207,7 +207,7 @@ async fn run(
     )
     .map_err(error)?;
     files.insert(0, bootstrap.path().to_owned());
-    let mut command = Command::new("java.exe");
+    let mut command = Command::new(java);
     command
         .creation_flags(0x08000000)
         .current_dir(&game)
@@ -342,6 +342,8 @@ async fn official(
     run(
         app.clone(),
         false,
+        false,
+        false,
         ram,
         rust,
         Edition::Chunklab,
@@ -361,6 +363,7 @@ fn main() {
             logout,
             run,
             official,
+            pc::diagnose,
             auth::skin
         ])
         .run(tauri::generate_context!())

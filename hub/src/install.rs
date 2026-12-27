@@ -78,7 +78,7 @@ pub fn profile(root: &Path, minecraft: &Path, ram: u32, frustum: bool, lazy: boo
         return Err("Имя профиля занято".into());
     }
     profiles.insert(key.into(),json!({"type":"custom","name":"ChunkLab","lastVersionId":VERSION,
-        "gameDir":game,"javaArgs":format!("-Xmx{}M -Dlog4j2.formatMsgNoLookups=true -Dchunklab.frustum={frustum} -Dchunklab.lazy={lazy}",ram.clamp(1024,16384))}));
+        "gameDir":game,"javaDir":runtime::find(root).ok_or("Java 8 x64 не найдена")?.0,"javaArgs":format!("-Xmx{}M -Dlog4j2.formatMsgNoLookups=true -Dchunklab.frustum={frustum} -Dchunklab.lazy={lazy}",ram.clamp(1024,16384))}));
     if fs::read(&file)? != original {
         return Err("Закройте официальный лаунчер и повторите".into());
     }

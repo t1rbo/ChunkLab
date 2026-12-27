@@ -6,6 +6,8 @@ Authors, reviewers and release approvers are managed by [t1rbo](https://github.c
 
 ## Privacy
 
+Hardware diagnostics run locally. If Java 8 x64 is missing, ChunkLab downloads the Temurin runtime from Adoptium on GitHub. Hardware measurements are not transmitted.
+
 The launcher contacts Ely.by for login, session renewal, logout and skin previews. Passwords and one-time codes are used for login. Remembered session tokens are protected by Windows DPAPI. Public player names are sent to the skin service. The installer may contact Microsoft for WebView2. Installing, checking or launching a game downloads files from Mojang, Forge and GitHub. Minecraft, Forge, Ely.by and third-party mods have their own network behavior.
 
 The optional 2FA login mode requires the Ely.by challenge and keeps that session in memory only. Enable two-factor authentication at Ely.by first.

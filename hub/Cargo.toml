@@ -1,6 +1,6 @@
 [package]
 name="chunklab"
-version="0.3.0"
+version="0.4.0"
 edition="2021"
 build="build.rs"
 
@@ -12,7 +12,8 @@ tauri-build="2"
 [dependencies]
 serde={version="1",features=["derive"]}
 base64="0.22"
-windows-sys={version="0.61.2",features=["Win32_Foundation","Win32_Security_Cryptography"]}
+windows-sys={version="0.61.2",features=["Win32_Foundation","Win32_Security_Cryptography","Win32_System_SystemInformation","Win32_Graphics_Gdi","Win32_Storage_FileSystem","Win32_System_Registry"]}
+sha2="0.11"
 uuid={version="1",features=["v4"]}
 tauri={version="2",features=["custom-protocol"]}
 reqwest={version="0.12",default-features=false,features=["native-tls","json"]}

@@ -22,6 +22,7 @@ function showEdition(){
 }
 showEdition();
 edition.onchange=async()=>{
+ $("#applyGraphics").checked=false;
  localStorage.edition=edition.value;
  showEdition();
  $("#play").disabled=true;
@@ -38,14 +39,48 @@ $("#closeOptions").onclick=$("#doneOptions").onclick=()=>$("#optimizations").clo
 const rust=$("#rust"),ram=$("#ram");
 rust.checked=localStorage.engine!=="java";
 ram.value=localStorage.ram||4;
+const auto=$("#auto"), applyGraphics=$("#applyGraphics");
+auto.checked=localStorage.autoTune===undefined ? localStorage.ram===undefined : localStorage.autoTune==="true";
+let pc;
+const gb=mb=>(mb/1024).toLocaleString("ru",{maximumFractionDigits:1})+" ГБ";
+async function diagnose(){
+ $("#scan").disabled=true;
+ try{
+  pc=await invoke("diagnose");
+  $("#cpu").textContent=pc.cpu;
+  $("#threads").textContent="Логических процессоров · "+pc.threads;
+  $("#gpu").textContent=pc.gpu.join(" · ")||"Не определена";
+  $("#physical").textContent=pc.total?gb(pc.free)+" из "+gb(pc.total)+" свободно":"Нет данных об ОЗУ";
+  $("#space").textContent=pc.disk===null?"Диск не определён":"На диске свободно "+gb(pc.disk);
+  $("#javaStatus").textContent=pc.java||"Установится автоматически";
+  $("#javaHint").textContent=pc.java?"Готова к запуску":"Temurin · загрузка 38 МБ";
+  const p=pc.plan;
+  $("#tier").textContent=p.name;
+  $("#recommendation").textContent=p.ram+" ГБ · Дальность "+p.distance+" чанков · Графика: "+(p.fancy?"детальная":"быстрая")+" · Частицы: "+["все","меньше","минимум"][p.particles];
+  settings();
+ }catch(e){$("#recommendation").textContent="Диагностика недоступна. "+String(e)}
+ finally{$("#scan").disabled=false}
+}
+$("#scan").onclick=diagnose;
+auto.onchange=()=>{localStorage.autoTune=String(auto.checked);settings()};
+applyGraphics.onchange=settings;
 localStorage.removeItem("client");
 function settings(){
  localStorage.engine=rust.checked?"rust":"java";
- localStorage.ram=ram.value;
+ if(!auto.checked)ram.value=localStorage.ram||4;
  $("#mode").textContent=rust.checked?"Rust · при запуске":"Java · при запуске";
- $("#memory").textContent=ram.value+" ГБ";
+ ram.disabled=auto.checked||busy;
+ const limit=auto.checked?pc?.plan.ram:Number(ram.value);
+ $("#memory").textContent=limit?limit+" ГБ":"…";
+ if(auto.checked&&limit)ram.value=limit;
+ const alerts=[];
+ if(pc?.disk!=null&&pc.disk<2048)alerts.push("На диске меньше 2 ГБ. Освободи место перед установкой.");
+ if(pc?.total&&pc.free<(auto.checked?limit:Number(ram.value))*1024+512)alerts.push("Мало свободной памяти. Закрой лишние программы или уменьши лимит.");
+ if(applyGraphics.checked)alerts.push("Предыдущие параметры сохранятся в options.txt.chunklab-backup.");
+ $("#warning").textContent=alerts.join(" ");
 }
-[rust,ram].forEach(el=>el.oninput=settings);
+rust.oninput=settings;
+ram.oninput=()=>{localStorage.ram=ram.value;settings()};
 settings();
 function sample(mode,data){
  const row=document.createElement("article");
@@ -146,6 +181,9 @@ async function run(play,official=false){
  if(play&&!current.name&&current.users?.length){$("#account").click();return}
  if(play&&!current.name&&!await signIn())return;
  busy=true;
+ const overwrite=!official&&applyGraphics.checked;
+ if(!official)applyGraphics.checked=false;
+ auto.disabled=ram.disabled=applyGraphics.disabled=true;
  $("#play").disabled=true;
  $("#repair").disabled=true;
  edition.disabled=rust.disabled=true;
@@ -153,10 +191,10 @@ async function run(play,official=false){
  $("progress").hidden=false;
  $("progress").value=0;
  try{
- await invoke(official?"official":"run",{play,ram:Number(ram.value)*1024,rust:rust.checked,edition:edition.value,frustum:$("#frustum").checked,lazy:$("#lazy").checked});
+ await invoke(official?"official":"run",{play,auto:auto.checked,applyGraphics:overwrite,ram:Number(ram.value)*1024,rust:rust.checked,edition:edition.value,frustum:$("#frustum").checked,lazy:$("#lazy").checked});
  message(official?"Выбери профиль ChunkLab в официальном Minecraft Launcher":play?"Игра закрыта":"Сборка установлена и проверена");
  }catch(e){message(e)}
- finally{busy=false;edition.disabled=rust.disabled=false;$("progress").hidden=true;await refresh()}
+ finally{busy=false;auto.disabled=applyGraphics.disabled=edition.disabled=rust.disabled=false;settings();$("progress").hidden=true;await refresh();await diagnose()}
 }
 $("#play").onclick=()=>run(current.ready);
 $("#repair").onclick=()=>run(false);
@@ -179,3 +217,4 @@ async function start(){
  setInterval(()=>refresh().catch(message),1000);
 }
 start().catch(message);
+diagnose();

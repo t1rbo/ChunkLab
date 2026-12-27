@@ -25,6 +25,16 @@ footer{margin-top:17px;color:#aeb7c7;font-size:14px;overflow-wrap:anywhere}progr
 @media(max-width:940px){article{padding:13px;gap:9px}header{padding:0 3%}nav button{padding:9px}.cards{gap:9px}.logo{font-size:16px}}
 
 [hidden]{display:none!important}
+.hardware{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#settings .hardware article{display:block;padding:15px;margin:0;overflow-wrap:anywhere}
+.hardware small{display:block;color:#9da7ba;font-size:12px;margin-bottom:9px}
+.hardware strong{font-size:14px}
+#settings #suggest{background:linear-gradient(115deg,#172d2b,#191f2a);border-color:#285048}
+#tier{color:#84efc9;background:#20403b;padding:9px 13px;border-radius:12px}
+#settings input[type=checkbox]{vertical-align:middle;margin-right:6px}
+#warning{color:#f5c781}
+#override{font-size:14px}
+@media(max-width:940px){.hardware{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #auth label{display:block;margin:14px 0}
 #auth input{display:block;width:100%;margin:6px 0;padding:12px;background:#11151d;border:1px solid #465365;border-radius:9px}
 #auth input:focus{outline:2px solid #86f3c8}

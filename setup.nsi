@@ -3,7 +3,7 @@ Unicode true
 !include "x64.nsh"
 !include "LogicLib.nsh"
 
-!define VERSION "0.3.0"
+!define VERSION "0.4.0"
 !define WEBVIEW "Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 !ifdef SMOKE
   OutFile "build\Setup-test.exe"
@@ -35,7 +35,7 @@ VIAddVersionKey "LegalCopyright" "ChunkLab"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "build\wizard.bmp"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "build\wizard.bmp"
 !define MUI_WELCOMEPAGE_TITLE "Установка ChunkLab"
-!define MUI_WELCOMEPAGE_TEXT "Лаунчер установится для текущего пользователя в папку$\r$\n$INSTDIR$\r$\n$\r$\nЗакройте ChunkLab перед обновлением.$\r$\n$\r$\nПри необходимости мастер загрузит Microsoft Edge WebView2. Для запуска Minecraft 1.12.2 потребуется Java 8 x64."
+!define MUI_WELCOMEPAGE_TEXT "Лаунчер установится для текущего пользователя в папку$\r$\n$INSTDIR$\r$\n$\r$\nЗакройте ChunkLab перед обновлением.$\r$\n$\r$\nПри необходимости мастер загрузит Microsoft Edge WebView2. При необходимости лаунчер автоматически скачает Java 8 x64."
 !insertmacro MUI_PAGE_WELCOME
 !define MUI_COMPONENTSPAGE_TEXT_TOP "Выберите ярлыки для запуска ChunkLab."
 !define MUI_COMPONENTSPAGE_NODESC
